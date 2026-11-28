@@ -1,4 +1,4 @@
-# welo小圈 轻量级 H5 即时通讯服务器配置与 PWA 离线推送避坑指南
+# welo小圈 轻量级 H5 即时通讯服务器配置与 PWA 离线推送
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/Python-3.10+-green.svg)
