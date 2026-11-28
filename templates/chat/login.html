@@ -28,7 +28,11 @@
   <button type="submit" class="btn auth-submit">登录</button>
 </form>
 
-<p class="hint"><a href="{% url 'register' %}">没有账号？去注册</a></p>
+<p class="hint">
+  <a href="{% url 'forgot_password' %}">忘记密码</a>
+  ·
+  <a href="{% url 'register' %}">没有账号？去注册</a>
+</p>
 {% endblock %}
 
 {% block scripts %}

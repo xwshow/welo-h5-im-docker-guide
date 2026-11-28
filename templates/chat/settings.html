@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}设置{% endblock %}
+{% block content %}
+<header class="navbar">
+  <a class="nav-left" href="{% url 'inbox' %}">返回</a>
+  <h1>账号与安全</h1>
+</header>
+
+{% if not profile.has_bound_email %}
+<div class="banner-warn">尚未绑定邮箱。绑定后可用邮箱验证码自助重置密码。</div>
+{% endif %}
+
+<section class="group">
+  <a class="menu-row" href="{% url 'bind_email' %}">
+    <span>绑定邮箱</span>
+    <span class="menu-meta">{% if profile.has_bound_email %}{{ profile.bound_email }}{% else %}未绑定{% endif %}</span>
+  </a>
+</section>
+
+{% if not mail_ok %}
+<p class="hint">当前未配置 Brevo，发信不可用。请在 `.env` 填写 API Key 与发件邮箱。</p>
+{% endif %}
+<p class="hint">人工协助：{{ support_tg }}</p>
+{% endblock %}

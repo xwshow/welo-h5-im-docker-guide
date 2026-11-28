@@ -3,6 +3,34 @@ from django.db import models
 from django.db.models import Q
 
 
+class Profile(models.Model):
+    """One-to-one account extras. bound_email is site-unique (stored lowercase)."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile",
+    )
+    bound_email = models.EmailField(blank=True, default="", db_index=True)
+    bound_email_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["bound_email"],
+                condition=~Q(bound_email=""),
+                name="uniq_profile_bound_email",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"profile:{self.user_id}"
+
+    @property
+    def has_bound_email(self) -> bool:
+        return bool(self.bound_email)
+
+
 class Friendship(models.Model):
     """Accepted friend edge. One row per unordered pair (user_low_id, user_high_id)."""
 

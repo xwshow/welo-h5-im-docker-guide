@@ -34,6 +34,8 @@ def register(request):
 
 @login_required
 def inbox(request):
+    from .email_security import get_or_create_profile
+
     threads = (
         Thread.objects.filter(Q(user_a=request.user) | Q(user_b=request.user))
         .select_related("user_a", "user_b")
@@ -44,7 +46,12 @@ def inbox(request):
         other = thread.user_b if thread.user_a_id == request.user.pk else thread.user_a
         last = thread.messages.order_by("-id").first()
         rows.append({"thread": thread, "other": other, "last": last})
-    return render(request, "chat/inbox.html", {"rows": rows})
+    profile = get_or_create_profile(request.user)
+    return render(
+        request,
+        "chat/inbox.html",
+        {"rows": rows, "need_bind_email": not profile.has_bound_email},
+    )
 
 
 @login_required

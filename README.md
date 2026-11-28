@@ -4,13 +4,14 @@
 ![Python](https://img.shields.io/badge/Python-3.10+-green.svg)
 ![Django](https://img.shields.io/badge/Django-Channels-092E20.svg)
 ![PWA](https://img.shields.io/badge/PWA-Web%20Push-orange.svg)
+![Release](https://img.shields.io/badge/release-v1.1.0-brightgreen.svg)
 
 > **Lightweight H5 Instant Messaging & PWA Offline Push Starter Kit**  
-> A minimal, runnable open-source architecture based on Django Channels, Redis, Nginx WebSocket reverse proxy, and Service Worker Web Push.
+> A minimal, runnable open-source architecture based on Django Channels, Redis, Nginx WebSocket reverse proxy, Service Worker Web Push, and Brevo transactional email for account security.
 
-这是一份面向独立开发者、站长与前端工程师的 **可运行开源骨架**：内置最小化 H5 一对一文字 IM（Django + Channels）、生产级 Nginx WebSocket 反代配置、Redis 编排以及 PWA 离线推送前端模板。
+这是一份面向独立开发者、站长与前端工程师的 **可运行开源骨架**：内置最小化 H5 一对一文字 IM（Django + Channels）、生产级 Nginx WebSocket 反代配置、Redis 编排、PWA 离线推送前端模板，以及 **绑定邮箱 / 忘记密码（Brevo 事务邮件）**。
 
-项目旨在解决 H5 IM 部署中最常见的三大痛点：**WSS 长连接 60 秒断连、Nginx `Upgrade` 请求头丢失、移动端 PWA 离线通知唤醒**。
+项目旨在解决 H5 IM 部署中最常见的痛点：**WSS 长连接 60 秒断连、Nginx `Upgrade` 请求头丢失、移动端 PWA 离线通知唤醒、账号安全自助重置密码**。
 
 🔗 **在线体验 Demo**：[WeloIM 网页版即时通讯演示](https://www.weloim.com/)
 
@@ -64,6 +65,36 @@ docker compose up -d
 
 生产环境建议：在 `.env` 中设置 `USE_REDIS=1` 与 `REDIS_URL=redis://127.0.0.1:6379/0`，使用 Daphne 或 Uvicorn 托管 ASGI 进程，并将 SSL/TLS 证书终止配置在 Nginx 层。
 
+## 🔐 v1.1.0 账号安全：绑定邮箱与忘记密码（Brevo）
+
+关键词：账号安全、绑定邮箱、邮箱验证码、忘记密码、自助重置密码、Brevo 邮件 API、事务邮件。
+
+### 用户能力
+
+- **设置 → 账号与安全 → 绑定邮箱**：填邮箱 → 获取 6 位验证码 → 确认绑定（邮箱全站唯一，存小写）。
+- **换绑**：已绑定用户须再输入登录密码，再向新邮箱发码确认。
+- **登录页 → 忘记密码**：已绑邮箱可自助重置；未绑定只提示联系客服（默认 `@welo002`），**不会假发信**。
+- 连续失败约 3 次出现加减法图形验证码；重置成功后踢掉该账号其它登录会话。
+
+### 邮件服务接入（Brevo Transactional API）
+
+在 `.env`（勿入库）配置：
+
+```env
+BREVO_API_KEY=xkeysib-xxxxxxxx   # 必须是 API Key（xkeysib-），不要用 SMTP 的 xsmtpsib-
+BREVO_SENDER_EMAIL=noreply@your-domain.com   # 须在 Brevo 验证通过的发件地址
+BREVO_SENDER_NAME=WeloIM Demo                # 可选
+BREVO_SITE_URL=https://www.weloim.com        # 可选，邮件正文站点链接
+ACCOUNT_SUPPORT_TG=@welo002                  # 可选，未绑邮箱时的人工协助
+```
+
+说明：
+
+- 发信用 Brevo **HTTP API**，不是本机 SMTP。
+- 未配齐 Key / 发件邮箱时，前台提示「邮件服务暂未开通」，不 silent fail。
+- 验证码：6 位数字、约 10 分钟有效、发送冷却约 60 秒。
+- 生产发件域须在 Brevo 完成域名/发件人验证，否则易进垃圾箱或拒发。
+
 ## 🛠️ 核心架构与部署避坑要点
 
 ### 1. 消息安全：严格遵循「先落库，再广播」
@@ -100,8 +131,8 @@ proxy_buffering off;       # 关闭代理缓冲，确保实时消息帧零延迟
 
 本仓库定位为轻量级技术验证与部署参考骨架，刻意保持代码精简：
 
-- **已包含**：基础账号体系、好友关系链、一对一文本聊天、WebSocket 断线重连基础、PWA 推送前端模板。
-- **未包含**：群组聊天与权限管理、富媒体（语音/图片/短视频）分片传输、消息已读回执与漫游同步、多端设备互踢、后台风控与敏感词过滤。
+- **已包含**：基础账号体系、好友关系链、一对一文本聊天、WebSocket 断线重连基础、PWA 推送前端模板、绑定邮箱 / 忘记密码（Brevo）。
+- **未包含**：群组聊天与权限管理、富媒体（语音/图片/短视频）分片传输、消息已读回执与漫游同步、完整多端互踢运营套件、后台风控与敏感词过滤。
 
 如果您正在寻找开箱即用、支持高并发与全套运营能力的成熟产品，欢迎了解完整方案：
 
@@ -115,6 +146,9 @@ A：多半是反代没透传 `Upgrade` / `Connection`，或 HTTPS 站点仍用 `
 
 **Q：iOS Safari 收不到 PWA 推送？**  
 A：iOS 16.4+ 才支持 Web Push，且用户必须先「分享 → 添加到主屏幕」安装 PWA 后，才会出现通知权限弹窗；普通标签页内无法稳定订阅。
+
+**Q：绑定邮箱提示「邮件服务暂未开通」？**  
+A：检查 `.env` 是否同时配置了以 `xkeysib-` 开头的 `BREVO_API_KEY` 与已验证的 `BREVO_SENDER_EMAIL`。SMTP 形态的 `xsmtpsib-` 密钥不能用于本模板的 HTTP API。
 
 ## 📄 License
 

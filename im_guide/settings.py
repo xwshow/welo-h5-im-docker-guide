@@ -121,3 +121,12 @@ else:
 # Demo listens on 2083 like a typical mobile H5 IM preview port.
 RUNSERVER_DEFAULT_ADDR = "0.0.0.0"
 RUNSERVER_DEFAULT_PORT = "2083"
+
+# Brevo Transactional API (HTTP). Key must be xkeysib-… not SMTP xsmtpsib-.
+BREVO_API_KEY = env("BREVO_API_KEY")
+BREVO_SENDER_EMAIL = env("BREVO_SENDER_EMAIL")
+BREVO_SENDER_NAME = env("BREVO_SENDER_NAME", "WeloIM Demo")
+BREVO_SITE_URL = env("BREVO_SITE_URL", "https://www.weloim.com")
+
+# Support contact when account has no bound email (forgot-password).
+ACCOUNT_SUPPORT_TG = env("ACCOUNT_SUPPORT_TG", "@welo002")

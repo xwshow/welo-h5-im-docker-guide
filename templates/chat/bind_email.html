@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}绑定邮箱{% endblock %}
+{% block content %}
+<header class="navbar">
+  <a class="nav-left" href="{% url 'settings_home' %}">返回</a>
+  <h1>{% if rebind %}换绑邮箱{% else %}绑定邮箱{% endif %}</h1>
+</header>
+
+{% if not mail_ok %}
+<div class="banner-warn">邮件服务暂未开通，请稍后再试或联系 {{ support_tg }}</div>
+{% endif %}
+
+{% if profile.has_bound_email %}
+<p class="hint">当前绑定：{{ profile.bound_email }}</p>
+{% endif %}
+
+<form method="post" class="auth-form" novalidate>
+  {% csrf_token %}
+  <div class="auth-field">
+    <label for="id_email">邮箱</label>
+    <input id="id_email" type="email" name="email" value="{{ request.session.pending_bind_email|default:'' }}" placeholder="name@example.com" autocomplete="email" required>
+  </div>
+  {% if rebind %}
+  <div class="auth-field">
+    <label for="id_password">登录密码</label>
+    <input id="id_password" type="password" name="password" placeholder="换绑须验证登录密码" autocomplete="current-password">
+  </div>
+  {% endif %}
+  {% if show_captcha %}
+  <div class="auth-field">
+    <label for="id_captcha">防刷验证 {{ captcha_q }}</label>
+    <input id="id_captcha" type="text" name="captcha" inputmode="numeric" placeholder="填入计算结果" required>
+  </div>
+  {% endif %}
+  <div class="auth-field">
+    <label for="id_code">邮箱验证码</label>
+    <input id="id_code" type="text" name="code" maxlength="6" inputmode="numeric" placeholder="6 位数字" autocomplete="one-time-code">
+  </div>
+  <button class="btn auth-submit" type="submit" name="action" value="send" {% if not mail_ok %}disabled{% endif %}>获取验证码</button>
+  <button class="btn auth-submit btn-secondary" type="submit" name="action" value="confirm" {% if not mail_ok %}disabled{% endif %}>确认绑定</button>
+</form>
+{% endblock %}

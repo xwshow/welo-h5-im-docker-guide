@@ -4,6 +4,8 @@ from django.test import Client, TestCase, TransactionTestCase
 from channels.testing import WebsocketCommunicator
 
 from im_guide.asgi import application
+from . import email_security as sec
+from .mail_brevo import brevo_configured
 from .models import Friendship, Message, Thread
 from .services import persist_text_message, request_friend, accept_friend
 
@@ -27,6 +29,35 @@ class FriendAndMessageTests(TestCase):
         self.assertEqual(client.get("/").status_code, 302)
         client.login(username="alice", password="password123")
         self.assertEqual(client.get("/").status_code, 200)
+
+
+class BindEmailTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("alice", password="password123")
+        self.other = User.objects.create_user("bob", password="password123")
+
+    def test_bind_email_unique_lowercase(self):
+        sec.bind_email_to_user(self.user, "Alice@Example.COM")
+        profile = sec.get_or_create_profile(self.user)
+        self.assertEqual(profile.bound_email, "alice@example.com")
+        with self.assertRaises(ValueError):
+            sec.bind_email_to_user(self.other, "alice@example.com")
+
+    def test_forgot_password_pages(self):
+        client = Client()
+        self.assertEqual(client.get("/forgot-password/").status_code, 200)
+        client.login(username="alice", password="password123")
+        self.assertEqual(client.get("/settings/").status_code, 200)
+        self.assertEqual(client.get("/settings/bind-email/").status_code, 200)
+
+    def test_unbound_forgot_does_not_pretend_sent(self):
+        client = Client()
+        resp = client.post("/forgot-password/", {"action": "check", "username": "alice"}, follow=True)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "未绑定邮箱")
+
+    def test_brevo_not_configured_by_default(self):
+        self.assertFalse(brevo_configured())
 
 
 class WebsocketTests(TransactionTestCase):

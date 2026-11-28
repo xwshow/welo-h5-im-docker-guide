@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from .models import Friendship, Message, Thread
+from .models import Friendship, Message, Profile, Thread
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ("id", "user", "bound_email", "bound_email_at")
+    search_fields = ("user__username", "bound_email")
 
 
 @admin.register(Friendship)

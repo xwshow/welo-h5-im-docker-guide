@@ -5,6 +5,9 @@
   <h1>消息</h1>
   <a class="nav-right" href="{% url 'friends' %}">通讯录</a>
 </header>
+{% if need_bind_email %}
+<a class="banner-warn banner-link" href="{% url 'bind_email' %}">尚未绑定邮箱，点击去绑定（便于忘记密码自助重置）</a>
+{% endif %}
 <ul class="list">
   {% for row in rows %}
     <li>
@@ -17,5 +20,9 @@
     <li class="empty">暂无会话。去通讯录添加好友后即可聊天。</li>
   {% endfor %}
 </ul>
-<p class="hint"><a href="{% url 'logout' %}">退出登录</a></p>
+<p class="hint">
+  <a href="{% url 'settings_home' %}">设置</a>
+  ·
+  <a href="{% url 'logout' %}">退出登录</a>
+</p>
 {% endblock %}
